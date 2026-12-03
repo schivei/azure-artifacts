@@ -9,6 +9,7 @@ use Composer\Util\Filesystem;
 use Schivei\AzureArtifacts\Azure\AzureArtifactsClient;
 use Schivei\AzureArtifacts\Azure\AzureCli;
 use Schivei\AzureArtifacts\ValueObject\FeedConfig;
+use React\Promise\PromiseInterface;
 
 class AzureUniversalDownloader implements DownloaderInterface
 {
@@ -16,19 +17,19 @@ class AzureUniversalDownloader implements DownloaderInterface
     private $filesystem;
     private $client;
 
-    public function __construct(IOInterface $io, AzureCli $cli = null)
+    public function __construct(IOInterface $io, ?AzureCli $cli = null)
     {
         $this->io = $io;
         $this->filesystem = new Filesystem();
         $this->client = new AzureArtifactsClient($cli ?: new AzureCli($io));
     }
 
-    public function getInstallationSource()
+    public function getInstallationSource(): string
     {
         return 'dist';
     }
 
-    public function download(PackageInterface $package, $path, PackageInterface $prevPackage = null)
+    public function download(PackageInterface $package, string $path, ?PackageInterface $prevPackage = null): PromiseInterface
     {
         $this->io->writeError('    Downloading <info>' . $package->getPrettyName() . '</info> (' . $package->getPrettyVersion() . ')');
         $extra = $package->getExtra();
@@ -56,29 +57,29 @@ class AzureUniversalDownloader implements DownloaderInterface
         return \React\Promise\resolve(null);
     }
 
-    public function prepare($type, PackageInterface $package, $path, PackageInterface $prevPackage = null)
+    public function prepare(string $type, PackageInterface $package, string $path, ?PackageInterface $prevPackage = null): PromiseInterface
     {
         return \React\Promise\resolve(null);
     }
 
-    public function install(PackageInterface $package, $path)
+    public function install(PackageInterface $package, string $path): PromiseInterface
     {
         return \React\Promise\resolve(null);
     }
 
-    public function update(PackageInterface $initial, PackageInterface $target, $path)
+    public function update(PackageInterface $initial, PackageInterface $target, string $path): PromiseInterface
     {
         $this->download($target, $path, $initial);
         return \React\Promise\resolve(null);
     }
 
-    public function remove(PackageInterface $package, $path)
+    public function remove(PackageInterface $package, string $path): PromiseInterface
     {
         $this->filesystem->removeDirectory($path);
         return \React\Promise\resolve(null);
     }
 
-    public function cleanup($type, PackageInterface $package, $path, PackageInterface $prevPackage = null)
+    public function cleanup(string $type, PackageInterface $package, string $path, ?PackageInterface $prevPackage = null): PromiseInterface
     {
         return \React\Promise\resolve(null);
     }

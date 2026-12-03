@@ -11,13 +11,13 @@ class AzureCli
     private $io;
     private $executor;
 
-    public function __construct(IOInterface $io, ProcessExecutor $executor = null)
+    public function __construct(IOInterface $io, ?ProcessExecutor $executor = null)
     {
         $this->io = $io;
         $this->executor = $executor ?: new ProcessExecutor($io);
     }
 
-    public function execute(array $arguments, $cwd = null)
+    public function execute(array $arguments, ?string $cwd = null)
     {
         $command = 'az';
         foreach ($arguments as $argument) {
