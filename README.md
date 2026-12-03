@@ -1,2 +1,49 @@
-# azure-artifacts
-Azure Artifacts Universal Pacakges for PHP Composer
+# schivei/azure-artifacts
+
+Composer 2 plugin for installing Azure Artifacts Universal Packages (UPack) with Azure CLI.
+
+## Composer configuration
+
+```json
+{
+  "repositories": [
+    {
+      "type": "azure-upack",
+      "organization": "https://dev.azure.com/your-organization",
+      "feed": "your-feed",
+      "vendor": "your-vendor"
+    }
+  ],
+  "require": {
+    "your-vendor/your-package": "^1.0"
+  }
+}
+```
+
+The optional `project` key supports project-scoped feeds:
+
+```json
+{
+  "type": "azure-upack",
+  "organization": "https://dev.azure.com/your-organization",
+  "feed": "your-feed",
+  "project": "your-project",
+  "vendor": "your-vendor"
+}
+```
+
+Multiple `azure-upack` entries may be configured in one project. Package discovery is performed by Azure CLI and packages are restored into `vendor/<vendor>/<package>`.
+
+## Authentication
+
+Authenticate interactively with `az login`, or set `AZURE_DEVOPS_EXT_PAT` in CI/CD. Never commit organization-specific values or PAT secrets to source control.
+
+## Development
+
+```bash
+composer install
+composer validate --strict
+php vendor/bin/phpunit
+```
+
+The GitHub Actions test workflow runs the suite through Docker for PHP 7.2 and PHP 8.4+, and natively on Windows for both versions. Publish workflows create GitHub Releases from semantic tags; Packagist updates can be handled by a GitHub webhook.

@@ -1,0 +1,66 @@
+name: Publish
+
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+env:
+  GIT_DEFAULT_HASH: sha256
+
+jobs:
+  tests:
+    if: github.event.pull_request.merged == true
+    uses: ./.github/workflows/tests.yml
+
+  validate-and-release:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+
+      - name: Validate package
+        run: composer validate --strict
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: PHP syntax
+        run: find src tests -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Calculate release tag
+        id: release
+        shell: bash
+        run: |
+          last_tag=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
+          version=${last_tag#v}
+          IFS=. read -r major minor patch <<< "$version"
+          if ${{ contains(github.event.pull_request.labels.*.name, 'major') }}; then
+            major=$((major + 1)); minor=0; patch=0
+          elif ${{ contains(github.event.pull_request.labels.*.name, 'minor') }}; then
+            minor=$((minor + 1)); patch=0
+          else
+            patch=$((patch + 1))
+          fi
+          tag="v${major}.${minor}.${patch}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Create source archive
+        run: git archive --format=zip --prefix=${{ github.event.repository.name }}-${{ steps.release.outputs.tag }}/ -o ${{ github.event.repository.name }}-${{ steps.release.outputs.tag }}.zip HEAD
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release.outputs.tag }}
+          files: ${{ github.event.repository.name }}-${{ steps.release.outputs.tag }}.zip
+          generate_release_notes: true
