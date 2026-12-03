@@ -17,7 +17,7 @@ class AzureUpackRepository extends ArrayRepository
     private $client;
     private $initialized = false;
 
-    public function __construct(array $config, IOInterface $io, $composerConfig, HttpDownloader $httpDownloader = null, EventDispatcher $eventDispatcher = null, ProcessExecutor $process = null)
+    public function __construct(array $config, IOInterface $io, $composerConfig, ?HttpDownloader $httpDownloader = null, ?EventDispatcher $eventDispatcher = null, ?ProcessExecutor $process = null)
     {
         parent::__construct(array());
         $this->feed = new FeedConfig($config);

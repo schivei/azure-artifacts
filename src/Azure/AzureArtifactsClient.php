@@ -23,9 +23,9 @@ class AzureArtifactsClient
     {
         $routeParameters = 'feedId=' . $feed->getFeed();
         if ($feed->getProject() !== null) {
-            $routeParameters = 'project=' . $feed->getProject() . ',feedId=' . $feed->getFeed();
+            $routeParameters = 'project=' . $feed->getProject() . ' feedId=' . $feed->getFeed();
         }
-        $arguments = array('devops', 'invoke', '--organization', $feed->getOrganization(), '--area', 'packaging', '--resource', 'FeedPackages', '--route-parameters', $routeParameters, '--api-version', '7.1', '--output', 'json');
+        $arguments = array('devops', 'invoke', '--organization', $feed->getOrganization(), '--area', 'Packaging', '--resource', 'Packages', '--route-parameters', $routeParameters, '--api-version', '7.1', '--output', 'json');
 
         $json = $this->cli->execute($arguments);
         $decoded = json_decode($json, true);
@@ -52,11 +52,11 @@ class AzureArtifactsClient
 
     public function listVersions(FeedConfig $feed, $packageId, $packageName)
     {
-        $routeParameters = 'feedId=' . $feed->getFeed() . ',packageId=' . $packageId;
+        $routeParameters = 'feedId=' . $feed->getFeed() . ' packageId=' . $packageId;
         if ($feed->getProject() !== null) {
-            $routeParameters = 'project=' . $feed->getProject() . ',feedId=' . $feed->getFeed() . ',packageId=' . $packageId;
+            $routeParameters = 'project=' . $feed->getProject() . ' feedId=' . $feed->getFeed() . ' packageId=' . $packageId;
         }
-        $arguments = array('devops', 'invoke', '--organization', $feed->getOrganization(), '--area', 'packaging', '--resource', 'PackageVersions', '--route-parameters', $routeParameters, '--api-version', '7.1', '--output', 'json');
+        $arguments = array('devops', 'invoke', '--organization', $feed->getOrganization(), '--area', 'Packaging', '--resource', 'Packages', '--route-parameters', $routeParameters, '--api-version', '7.1', '--output', 'json');
 
         $json = $this->cli->execute($arguments);
         $decoded = json_decode($json, true);
@@ -64,7 +64,9 @@ class AzureArtifactsClient
             throw new AzureArtifactsException('Azure Artifacts returned invalid JSON while listing versions for ' . $packageName . '.');
         }
 
-        $rows = isset($decoded['value']) ? $decoded['value'] : $decoded;
+        $rows = isset($decoded['versions'])
+            ? $decoded['versions']
+            : (isset($decoded['value']) ? $decoded['value'] : $decoded);
         $versions = array();
         foreach ((array) $rows as $row) {
             $version = is_array($row) && isset($row['version']) ? $row['version'] : (is_string($row) ? $row : null);

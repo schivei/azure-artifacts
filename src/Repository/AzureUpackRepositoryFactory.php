@@ -13,7 +13,7 @@ class AzureUpackRepositoryFactory
     private $io;
     private $client;
 
-    public function __construct(IOInterface $io, AzureCli $cli = null)
+    public function __construct(IOInterface $io, ?AzureCli $cli = null)
     {
         $this->io = $io;
         $this->client = new AzureArtifactsClient($cli ?: new AzureCli($io));
