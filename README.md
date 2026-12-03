@@ -1,5 +1,9 @@
 # schivei/azure-artifacts
 
+[![Tests](https://github.com/schivei/azure-artifacts/actions/workflows/tests.yml/badge.svg)](https://github.com/schivei/azure-artifacts/actions/workflows/tests.yml)
+[![Publish](https://github.com/schivei/azure-artifacts/actions/workflows/publish.yml/badge.svg)](https://github.com/schivei/azure-artifacts/actions/workflows/publish.yml)
+[![Packagist](https://img.shields.io/packagist/v/schivei/azure-artifacts.svg)](https://packagist.org/packages/schivei/azure-artifacts)
+
 Composer 2 plugin for installing Azure Artifacts Universal Packages (UPack) with Azure CLI.
 
 ## Composer configuration
