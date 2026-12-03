@@ -10,12 +10,12 @@ class AzureUpackPackageTest extends TestCase
 {
     public function testPackageMetadataAndType()
     {
-        $feed = new FeedConfig(array('organization' => 'https://dev.azure.com/example', 'feed' => 'packages', 'vendor' => 'edenred'));
-        $package = AzureUpackPackage::create('edenred/document-generator', '2026.12.3-semanal.1', $feed);
+        $feed = new FeedConfig(array('organization' => 'https://dev.azure.com/example', 'feed' => 'packages', 'vendor' => 'vendor'));
+        $package = AzureUpackPackage::create('vendor/package', '2026.12.3-custom.1', $feed);
 
-        $this->assertSame('edenred/document-generator', $package->getPrettyName());
+        $this->assertSame('vendor/package', $package->getPrettyName());
         $this->assertSame('azure-universal-package', $package->getType());
-        $this->assertSame('2026.12.3-semanal.1', $package->getDistReference());
+        $this->assertSame('2026.12.3-custom.1', $package->getDistReference());
 
         $extra = $package->getExtra();
         $this->assertSame('packages', $extra['azure-upack']['feed']);
