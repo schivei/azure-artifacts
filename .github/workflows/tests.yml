@@ -50,9 +50,14 @@ jobs:
       matrix:
         php: ['7.2', '8.4']
     steps:
+      - name: Configure Git SHA256 repositories
+        shell: bash
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.sha }}
+          repository: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.sha }}
+          fetch-depth: 0
       - name: Build test image
         run: docker build -t azure-artifacts:${{ matrix.php }} -f docker/php${{ matrix.php == '7.2' && '72' || '84' }}/Dockerfile .
       - name: Install dependencies
@@ -72,9 +77,14 @@ jobs:
       matrix:
         php: ['7.2', '8.4']
     steps:
+      - name: Configure Git SHA256 repositories
+        shell: bash
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.sha }}
+          repository: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.sha }}
+          fetch-depth: 0
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
