@@ -1,0 +1,48 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    name: Docker PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.2', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build test image
+        run: docker build -t azure-artifacts:${{ matrix.php }} -f docker/php${{ matrix.php == '7.2' && '72' || '84' }}/Dockerfile .
+      - name: Install dependencies
+        run: docker run --rm -v "$PWD:/app" azure-artifacts:${{ matrix.php }} composer install --no-interaction --prefer-dist
+      - name: PHP syntax
+        run: docker run --rm -v "$PWD:/app" azure-artifacts:${{ matrix.php }} sh -lc 'find src tests -name "*.php" -print0 | xargs -0 -n1 php -l'
+      - name: PHPUnit
+        run: docker run --rm -v "$PWD:/app" azure-artifacts:${{ matrix.php }} vendor/bin/phpunit --configuration phpunit.xml
+
+  windows:
+    name: Windows PHP ${{ matrix.php }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.2', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+      - name: PHP syntax
+        run: Get-ChildItem -Recurse src,tests -Filter *.php | ForEach-Object { php -l $_.FullName }
+      - name: PHPUnit
+        run: vendor/bin/phpunit --configuration phpunit.xml
