@@ -52,6 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref }}
           fetch-depth: 1
       - name: Build test image
         run: docker build -t azure-artifacts:${{ matrix.php }} -f docker/php${{ matrix.php == '7.2' && '72' || '84' }}/Dockerfile .
@@ -74,6 +75,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref }}
           fetch-depth: 1
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
