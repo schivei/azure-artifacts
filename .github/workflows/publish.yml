@@ -1,15 +1,21 @@
 name: Publish
 
 on:
-  push:
-    tags:
-      - 'v*'
+  pull_request:
+    types: [closed]
+    branches:
+      - main
 
 permissions:
   contents: write
 
 jobs:
+  tests:
+    if: github.event.pull_request.merged == true
+    uses: ./.github/workflows/tests.yml
+
   validate-and-release:
+    needs: tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,11 +35,29 @@ jobs:
       - name: PHP syntax
         run: find src tests -name '*.php' -print0 | xargs -0 -n1 php -l
 
+      - name: Calculate release tag
+        id: release
+        shell: bash
+        run: |
+          last_tag=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
+          version=${last_tag#v}
+          IFS=. read -r major minor patch <<< "$version"
+          if ${{ contains(github.event.pull_request.labels.*.name, 'major') }}; then
+            major=$((major + 1)); minor=0; patch=0
+          elif ${{ contains(github.event.pull_request.labels.*.name, 'minor') }}; then
+            minor=$((minor + 1)); patch=0
+          else
+            patch=$((patch + 1))
+          fi
+          tag="v${major}.${minor}.${patch}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
       - name: Create source archive
-        run: git archive --format=zip --prefix=${{ github.event.repository.name }}-${{ github.ref_name }}/ -o ${{ github.event.repository.name }}-${{ github.ref_name }}.zip HEAD
+        run: git archive --format=zip --prefix=${{ github.event.repository.name }}-${{ steps.release.outputs.tag }}/ -o ${{ github.event.repository.name }}-${{ steps.release.outputs.tag }}.zip HEAD
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ github.event.repository.name }}-${{ github.ref_name }}.zip
+          tag_name: ${{ steps.release.outputs.tag }}
+          files: ${{ github.event.repository.name }}-${{ steps.release.outputs.tag }}.zip
           generate_release_notes: true
