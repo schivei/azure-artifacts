@@ -10,7 +10,11 @@ class AzureUpackPackage
     public static function create($name, $prettyVersion, $feedConfig)
     {
         $parser = new VersionParser();
-        $normalized = $parser->normalize($prettyVersion);
+        try {
+            $normalized = $parser->normalize($prettyVersion);
+        } catch (\UnexpectedValueException $exception) {
+            $normalized = '0.0.0-dev-' . substr(hash('sha256', $prettyVersion), 0, 12);
+        }
 
         $package = new CompletePackage($name, $normalized, $prettyVersion);
         $package->setType('azure-universal-package');

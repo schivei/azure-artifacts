@@ -16,7 +16,7 @@ class FeedConfigTest extends TestCase
     public function testProjectIsPreserved()
     {
         $feed = new FeedConfig(array('organization' => 'https://dev.azure.com/example', 'feed' => 'packages', 'project' => 'project', 'vendor' => 'vendor'));
-        $this->assertSame('product', $feed->getProject());
+        $this->assertSame('project', $feed->getProject());
     }
 
     public function testMissingOrganizationFails()
