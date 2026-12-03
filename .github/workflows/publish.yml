@@ -9,6 +9,9 @@ on:
 permissions:
   contents: write
 
+env:
+  GIT_DEFAULT_HASH: sha256
+
 jobs:
   tests:
     if: github.event.pull_request.merged == true
@@ -18,7 +21,9 @@ jobs:
     needs: tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          object-format: sha256
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2

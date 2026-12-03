@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
 
+env:
+  GIT_DEFAULT_HASH: sha256
+
 jobs:
   gate:
     name: Require open pull request
@@ -50,8 +53,9 @@ jobs:
       matrix:
         php: ['7.2', '8.4']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
+          object-format: sha256
           ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref }}
           fetch-depth: 1
       - name: Build test image
@@ -73,8 +77,9 @@ jobs:
       matrix:
         php: ['7.2', '8.4']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
+          object-format: sha256
           ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref }}
           fetch-depth: 1
       - name: Setup PHP
