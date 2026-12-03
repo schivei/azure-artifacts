@@ -1,0 +1,16 @@
+# Commit subject: concise, imperative, <=72 characters
+# Prefix: feat|fix|docs|test|chore|ci|refactor|perf|build
+
+# Subject
+feat(composer): add Azure UPack repository and installer
+
+# Body (wrap at 72 characters)
+- register the azure-upack repository and az-artifacts-universal downloader
+- support organization/project feeds and optional project configuration
+- add Azure CLI discovery, download, validation, and internal autoload metadata
+- add Docker and Windows CI coverage for PHP 7.2 and 8.4+
+- add GitHub release workflow and Composer package documentation
+
+# Footer
+# Closes/Refs: #<issue-number>
+# BREAKING CHANGE: <description>
