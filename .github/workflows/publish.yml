@@ -18,6 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -38,17 +42,38 @@ jobs:
         id: release
         shell: bash
         run: |
-          last_tag=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
-          version=${last_tag#v}
-          IFS=. read -r major minor patch <<< "$version"
+          set -euo pipefail
+
+          major=0
+          minor=0
+          patch=0
+
+          while IFS= read -r candidate; do
+            if [[ "$candidate" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+              major="${BASH_REMATCH[1]}"
+              minor="${BASH_REMATCH[2]}"
+              patch="${BASH_REMATCH[3]}"
+              break
+            fi
+          done < <(git tag --sort=-v:refname)
+
           if ${{ contains(github.event.pull_request.labels.*.name, 'major') }}; then
-            major=$((major + 1)); minor=0; patch=0
+            major=$((major + 1))
+            minor=0
+            patch=0
           elif ${{ contains(github.event.pull_request.labels.*.name, 'minor') }}; then
-            minor=$((minor + 1)); patch=0
+            minor=$((minor + 1))
+            patch=0
           else
             patch=$((patch + 1))
           fi
+
           tag="v${major}.${minor}.${patch}"
+          while git rev-parse -q --verify "refs/tags/$tag" >/dev/null; do
+            patch=$((patch + 1))
+            tag="v${major}.${minor}.${patch}"
+          done
+
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Create source archive
@@ -58,5 +83,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.release.outputs.tag }}
+          target_commitish: main
           files: ${{ github.event.repository.name }}-${{ steps.release.outputs.tag }}.zip
           generate_release_notes: true
