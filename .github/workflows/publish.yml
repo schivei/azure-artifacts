@@ -22,8 +22,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          object-format: sha256
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2

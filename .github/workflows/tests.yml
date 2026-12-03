@@ -55,7 +55,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          object-format: sha256
           ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref }}
           fetch-depth: 1
       - name: Build test image
@@ -79,7 +78,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          object-format: sha256
           ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref }}
           fetch-depth: 1
       - name: Setup PHP
