@@ -1,6 +1,27 @@
 # schivei/azure-artifacts
 
+[![Tests](https://github.com/schivei/azure-artifacts/actions/workflows/tests.yml/badge.svg)](https://github.com/schivei/azure-artifacts/actions/workflows/tests.yml)
+[![Publish](https://github.com/schivei/azure-artifacts/actions/workflows/publish.yml/badge.svg)](https://github.com/schivei/azure-artifacts/actions/workflows/publish.yml)
+[![Packagist](https://img.shields.io/packagist/v/schivei/azure-artifacts.svg)](https://packagist.org/packages/schivei/azure-artifacts)
+
 Composer 2 plugin for installing Azure Artifacts Universal Packages (UPack) with Azure CLI.
+
+## Installation
+
+Install the plugin globally for Composer projects on the same machine:
+
+```bash
+composer global require schivei/azure-artifacts
+```
+
+Alternatively, install it in one Composer consumer project:
+
+```bash
+cd /path/to/consumer-project
+composer require schivei/azure-artifacts
+```
+
+The plugin requires Composer 2 and Azure CLI. Authenticate with `az login` for interactive use, or set `AZURE_DEVOPS_EXT_PAT` to a valid Azure DevOps PAT in CI/CD. Never commit PAT credentials.
 
 ## Composer configuration
 

@@ -13,12 +13,8 @@ env:
   GIT_DEFAULT_HASH: sha256
 
 jobs:
-  tests:
-    if: github.event.pull_request.merged == true
-    uses: ./.github/workflows/tests.yml
-
   validate-and-release:
-    needs: tests
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
