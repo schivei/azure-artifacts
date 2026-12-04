@@ -9,7 +9,7 @@
     },
     "require-dev": {
         "composer/composer": "^2.0",
-        "phpunit/phpunit": "^13.4.8"
+        "phpunit/phpunit": "^8.5 || ^11.5 || ^13.4"
     },
     "autoload": {
         "psr-4": {
