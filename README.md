@@ -74,6 +74,8 @@ Authenticate interactively with `az login`, or set `AZURE_DEVOPS_EXT_PAT` in CI/
 
 ## Development
 
+PHPUnit is resolved by PHP compatibility: PHPUnit 8.5 for PHP 7.2, PHPUnit 11 for PHP 8.2+, and PHPUnit 13 for PHP 8.4+. The same PHPUnit test suite runs in all supported CI matrix variants.
+
 ```bash
 composer install
 composer validate --strict
