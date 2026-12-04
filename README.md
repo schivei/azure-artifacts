@@ -21,7 +21,7 @@ cd /path/to/consumer-project
 composer require schivei/azure-artifacts
 ```
 
-The plugin requires Composer 2 and Azure CLI. Authenticate with `az login` for interactive use, or set `AZURE_DEVOPS_EXT_PAT` to a valid Azure DevOps PAT in CI/CD. Never commit PAT credentials.
+The plugin requires Composer 2 and Azure CLI. Packagist may continue to expose `dev-main` for the `main` branch; it is a development alias and not a release tag. Published releases are only the semantic tags `vX.Y.Z` created by the publish workflow. Authenticate with `az login` for interactive use, or set `AZURE_DEVOPS_EXT_PAT` to a valid Azure DevOps PAT in CI/CD. Never commit PAT credentials.
 
 ## Composer configuration
 

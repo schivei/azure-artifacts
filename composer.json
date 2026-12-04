@@ -22,6 +22,9 @@
         }
     },
     "extra": {
-        "class": "Schivei\\AzureArtifacts\\Plugin"
+        "class": "Schivei\\AzureArtifacts\\Plugin",
+        "branch-alias": {
+            "dev-main": "0.0.x-dev"
+        }
     }
 }
