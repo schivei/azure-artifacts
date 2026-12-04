@@ -21,11 +21,12 @@ class AzureArtifactsClient
 
     public function listPackages(FeedConfig $feed)
     {
-        $routeParameters = 'feedId=' . $feed->getFeed();
+        $arguments = array('devops', 'invoke', '--organization', $feed->getOrganization(), '--area', 'Packaging', '--resource', 'Packages', '--route-parameters');
         if ($feed->getProject() !== null) {
-            $routeParameters = 'project=' . $feed->getProject() . ' feedId=' . $feed->getFeed();
+            $arguments[] = 'project=' . $feed->getProject();
         }
-        $arguments = array('devops', 'invoke', '--organization', $feed->getOrganization(), '--area', 'Packaging', '--resource', 'Packages', '--route-parameters', $routeParameters, '--api-version', '7.1', '--output', 'json');
+        $arguments[] = 'feedId=' . $feed->getFeed();
+        $arguments = array_merge($arguments, array('--api-version', '7.1', '--output', 'json'));
 
         $json = $this->cli->execute($arguments);
         $decoded = json_decode($json, true);
@@ -52,11 +53,13 @@ class AzureArtifactsClient
 
     public function listVersions(FeedConfig $feed, $packageId, $packageName)
     {
-        $routeParameters = 'feedId=' . $feed->getFeed() . ' packageId=' . $packageId;
+        $arguments = array('devops', 'invoke', '--organization', $feed->getOrganization(), '--area', 'Packaging', '--resource', 'Packages', '--route-parameters');
         if ($feed->getProject() !== null) {
-            $routeParameters = 'project=' . $feed->getProject() . ' feedId=' . $feed->getFeed() . ' packageId=' . $packageId;
+            $arguments[] = 'project=' . $feed->getProject();
         }
-        $arguments = array('devops', 'invoke', '--organization', $feed->getOrganization(), '--area', 'Packaging', '--resource', 'Packages', '--route-parameters', $routeParameters, '--api-version', '7.1', '--output', 'json');
+        $arguments[] = 'feedId=' . $feed->getFeed();
+        $arguments[] = 'packageId=' . $packageId;
+        $arguments = array_merge($arguments, array('--api-version', '7.1', '--output', 'json'));
 
         $json = $this->cli->execute($arguments);
         $decoded = json_decode($json, true);

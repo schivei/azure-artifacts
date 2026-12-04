@@ -27,33 +27,46 @@ The plugin requires Composer 2 and Azure CLI. Authenticate with `az login` for i
 
 ```json
 {
-  "repositories": [
-    {
-      "type": "azure-upack",
+  "extra": {
+    "azure-upack": {
       "organization": "https://dev.azure.com/your-organization",
       "feed": "your-feed",
-      "vendor": "your-vendor"
+      "vendor": "your-vendor",
+      "project": "your-project"
     }
-  ],
+  },
   "require": {
+    "schivei/azure-artifacts": "^0.0",
     "your-vendor/your-package": "^1.0"
   }
 }
 ```
 
-The optional `project` key supports project-scoped feeds:
+The `project` key is optional. Organization-level feeds omit it.
+
+Multiple feeds are supported with a list:
 
 ```json
 {
-  "type": "azure-upack",
-  "organization": "https://dev.azure.com/your-organization",
-  "feed": "your-feed",
-  "project": "your-project",
-  "vendor": "your-vendor"
+  "extra": {
+    "azure-upack": [
+      {
+        "organization": "https://dev.azure.com/your-organization",
+        "feed": "organization-feed",
+        "vendor": "organization-vendor"
+      },
+      {
+        "organization": "https://dev.azure.com/your-organization",
+        "feed": "project-feed",
+        "project": "your-project",
+        "vendor": "project-vendor"
+      }
+    ]
+  }
 }
 ```
 
-Multiple `azure-upack` entries may be configured in one project. Package discovery is performed by Azure CLI and packages are restored into `vendor/<vendor>/<package>`.
+Composer validates `extra.azure-upack` instead of rejecting an unknown custom `repositories[].type`. The plugin registers each configured feed during activation. Package discovery is performed by Azure CLI and packages are restored into `vendor/<vendor>/<package>`.
 
 ## Authentication
 

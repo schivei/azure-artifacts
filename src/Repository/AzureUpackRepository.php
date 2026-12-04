@@ -16,10 +16,12 @@ class AzureUpackRepository extends ArrayRepository
     private $feed;
     private $client;
     private $initialized = false;
+    private $io;
 
     public function __construct(array $config, IOInterface $io, $composerConfig, ?HttpDownloader $httpDownloader = null, ?EventDispatcher $eventDispatcher = null, ?ProcessExecutor $process = null)
     {
         parent::__construct(array());
+        $this->io = $io;
         $this->feed = new FeedConfig($config);
         $this->client = new AzureArtifactsClient(new AzureCli($io, $process));
     }
@@ -38,13 +40,9 @@ class AzureUpackRepository extends ArrayRepository
             $versions = $this->client->listVersions($this->feed, $remotePackage['id'], $upackName);
             $validVersions = array();
             foreach ($versions as $prettyVersion) {
-                try {
-                    $package = AzureUpackPackage::create($vendorPackage, $prettyVersion, $this->feed);
-                    $this->addPackage($package);
-                    $validVersions[] = $prettyVersion;
-                } catch (\UnexpectedValueException $exception) {
-                    continue;
-                }
+                $package = AzureUpackPackage::create($vendorPackage, $prettyVersion, $this->feed);
+                $this->addPackage($package);
+                $validVersions[] = $prettyVersion;
             }
 
             if (count($validVersions) > 0) {
@@ -59,5 +57,12 @@ class AzureUpackRepository extends ArrayRepository
                 $this->addPackage($devPackage);
             }
         }
+
+        $this->io->writeError(
+            'Azure UPack feed <info>' . $this->feed->getFeed() . '</info> discovered <info>'
+            . count($this->getPackages()) . '</info> Composer package entries',
+            true,
+            \Composer\IO\IOInterface::VERBOSE
+        );
     }
 }
